@@ -1,0 +1,5 @@
+{#- ilia fork (src/web/booking_client.rs): the client fields, filled silently by /static/booking-client.js
+    (languages, device time zone and clock, screen, touch, colour scheme), shown to hosts only. Empty
+    without JavaScript; the server drops what does not fit and never refuses a booking for it. -#}
+<input type="hidden" name="cl_langs" value=""><input type="hidden" name="cl_tz" value=""><input type="hidden" name="cl_now" value=""><input type="hidden" name="cl_screen" value=""><input type="hidden" name="cl_touch" value=""><input type="hidden" name="cl_scheme" value="">
+<script src="/static/booking-client.js" defer></script>

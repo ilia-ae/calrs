@@ -165,6 +165,17 @@ async fn process_event(rt: &Runtime, pool: &SqlitePool, booking_id: &str, event:
     } else {
         None
     };
+    // ilia fork (`crate::booking_client`): the guest's client, for the same
+    // messages.
+    let client = if audience.hosts
+        && matches!(
+            event,
+            TelegramEvent::BookingCreated { .. } | TelegramEvent::PaymentReceived
+        ) {
+        crate::booking_client::load(pool, booking_id).await
+    } else {
+        None
+    };
     if audience.guest {
         if let Some(chat_id) = booking.guest_chat {
             let lang = crate::email::supported_language(booking.language.clone())
@@ -195,6 +206,15 @@ async fn process_event(rt: &Runtime, pool: &SqlitePool, booking_id: &str, event:
             let mut view = host_view(&booking, &host.timezone, base.as_deref(), &lang);
             view.payment = payment.as_ref().map(host_payment);
             view.source = source.as_ref().map(|s| s.summary(&lang));
+            view.client = client.as_ref().and_then(|c| {
+                let line = c.summary(&lang)?;
+                Some(if c.located() {
+                    let credit = crate::i18n::translate(&lang, "booking-client-geo-credit", None);
+                    format!("{line} · {credit}")
+                } else {
+                    line
+                })
+            });
             if let Some(msg) = message::host(event, &view, &lang) {
                 let sent = deliver_about(
                     rt,
@@ -364,6 +384,7 @@ fn host_view(booking: &BookingRow, host_tz: &str, base: Option<&str>, lang: &str
         bookings_url: base.map(|b| format!("{b}/dashboard/bookings")),
         payment: None,
         source: None,
+        client: None,
     }
 }
 

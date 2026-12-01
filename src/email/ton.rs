@@ -83,6 +83,8 @@ pub struct TonOwnerMail {
     /// Where the guest booked from (`crate::booking_source`); shown in the
     /// "payment received" email, the hosts' first word of a priced booking.
     pub source: Option<crate::booking_source::Source>,
+    /// The guest's client (`crate::booking_client`), rows after the source.
+    pub client: Option<crate::booking_client::Client>,
 }
 
 const ACCENT_GUEST: &str = "#2563eb";
@@ -330,6 +332,7 @@ pub(super) fn compose_host_ton_payment_received(mail: &TonOwnerMail) -> Composed
     let mut rows = booking_rows(lang, mail);
     let source = mail.source.as_ref().map(|s| s.summary(lang));
     push_row(&mut rows, lang, "booking-source-label", source.as_ref());
+    super::host::push_client_rows(&mut rows, lang, mail.client.as_ref());
     rows.push(row(
         t(lang, "ton-email-row-amount"),
         amount_value(lang, mail),
@@ -697,6 +700,7 @@ mod tests {
             sender_is_wallet: Some(true),
             dashboard_url: Some("https://cal.example.com/dashboard/bookings".into()),
             source: None,
+            client: None,
         }
     }
 

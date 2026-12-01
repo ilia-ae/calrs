@@ -2,3 +2,5 @@
     bookings row: host and path, the channel, UTM tags. Text, never a link: the page is what the
     guest's browser said. `booking_sources` maps a booking id to its line (`Source::summary`). -#}
 {% if booking_sources is defined and booking_sources[b.id] %}<div class="booking-source" style="color: var(--text-muted); font-size: 0.75rem; overflow-wrap: anywhere;" title="{{ t('booking-source-hint') }}">{{ t("booking-source-label") }} {{ booking_sources[b.id] }}</div>{% endif %}
+{#- ilia fork (src/web/booking_client.rs): the guest's client, a second line under it. -#}
+{% include "partials/ilia_booking_client_line.html" %}

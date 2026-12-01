@@ -2554,3 +2554,27 @@ booking-source-direct = directe link
 booking-source-debug = testboeking
 booking-source-unlisted = site niet in de insluitlijst
 booking-source-hint = Waar de gast vandaan boekte, volgens zijn browser
+
+## ilia fork: the guest's client (src/booking_client/), shown to hosts only
+booking-client-label = Client:
+booking-client-hint = Apparaat en verbinding van de gast: wat de server zag en wat de browser doorgaf
+booking-client-geo-credit = IP-geolocatie door DB-IP
+booking-client-desktop = computer
+booking-client-mobile = mobiel
+booking-client-tablet = tablet
+booking-client-bot = bot
+booking-client-screen = scherm { $size }
+booking-client-device-tz = tijdzone van het apparaat { $tz }
+booking-client-clock-ahead = klok { $minutes } min voor
+booking-client-clock-behind = klok { $minutes } min achter
+booking-client-touch = touchscreen
+booking-client-scheme-light = licht thema
+booking-client-scheme-dark = donker thema
+booking-client-ip = IP-adres:
+booking-client-location = Locatie volgens IP:
+booking-client-network = Netwerk:
+booking-client-device = Apparaat:
+booking-client-user-agent = User-Agent:
+booking-client-languages = Talen:
+booking-client-timezone = Tijdzone van het apparaat:
+booking-client-clock = Klok van het apparaat:

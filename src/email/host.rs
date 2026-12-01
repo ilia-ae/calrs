@@ -997,8 +997,22 @@ pub(super) fn compose_claim_confirmation(
 }
 
 /// ilia fork: the "Source" row (`crate::booking_source`): where the guest
-/// booked from, as their browser said. Host emails only.
+/// booked from, as their browser said; then the client rows
+/// (`crate::booking_client`: IP, location with DB-IP's credit, network,
+/// device, languages). Host emails only.
 fn push_source_row(rows: &mut Vec<EmailRow>, lang: &str, details: &BookingDetails) {
     let line = details.source.as_ref().map(|s| s.summary(lang));
     push_row(rows, lang, "booking-source-label", line.as_ref());
+    push_client_rows(rows, lang, details.client.as_ref());
+}
+
+/// ilia fork: the client rows of a host email (`crate::booking_client`).
+pub(super) fn push_client_rows(
+    rows: &mut Vec<EmailRow>,
+    lang: &str,
+    client: Option<&crate::booking_client::Client>,
+) {
+    for (key, value) in client.map(|c| c.rows(lang)).unwrap_or_default() {
+        push_row(rows, lang, key, Some(&value));
+    }
 }

@@ -18,6 +18,8 @@ mod auth_pages;
 mod availability;
 mod booking;
 mod booking_actions;
+// ilia fork: the guest's client, for the host.
+mod booking_client;
 // ilia fork: where a booking came from.
 mod booking_source;
 mod booking_time;

@@ -2617,3 +2617,27 @@ booking-source-direct = прямая ссылка
 booking-source-debug = тестовая запись
 booking-source-unlisted = сайт не в списке встраивания
 booking-source-hint = Откуда гость записался, по данным его браузера
+
+## ilia fork: the guest's client (src/booking_client/), shown to hosts only
+booking-client-label = Клиент:
+booking-client-hint = Устройство и подключение гостя: что увидел сервер и что сообщил браузер
+booking-client-geo-credit = IP-геолокация: DB-IP
+booking-client-desktop = компьютер
+booking-client-mobile = телефон
+booking-client-tablet = планшет
+booking-client-bot = бот
+booking-client-screen = экран { $size }
+booking-client-device-tz = часовой пояс устройства { $tz }
+booking-client-clock-ahead = часы спешат на { $minutes } мин
+booking-client-clock-behind = часы отстают на { $minutes } мин
+booking-client-touch = сенсорный экран
+booking-client-scheme-light = светлая тема
+booking-client-scheme-dark = тёмная тема
+booking-client-ip = IP-адрес:
+booking-client-location = Местоположение по IP:
+booking-client-network = Сеть:
+booking-client-device = Устройство:
+booking-client-user-agent = User-Agent:
+booking-client-languages = Языки:
+booking-client-timezone = Часовой пояс устройства:
+booking-client-clock = Часы устройства:

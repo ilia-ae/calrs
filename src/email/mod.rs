@@ -168,6 +168,10 @@ pub struct BookingDetails {
     /// set by the booking POST handlers. A "Source" row in the host's
     /// new-booking and approval-request emails only; guest copies drop it.
     pub source: Option<crate::booking_source::Source>,
+    /// ilia fork: the guest's client (`crate::booking_client`): IP,
+    /// location, network, device, languages. Rows in the same host emails
+    /// as `source`; guest copies drop it.
+    pub client: Option<crate::booking_client::Client>,
 }
 
 #[derive(Clone, Default)]

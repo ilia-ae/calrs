@@ -68,6 +68,8 @@
 
   <form method="post" action="{{ path }}" id="debug-booking-post">
     <input type="hidden" name="et" value="{{ selected.slug }}">
+    {#- The admin's own client, recorded with the test booking as a guest's would be (src/web/booking_client.rs). -#}
+    {% include "partials/ilia_booking_client.html" %}
     <div class="form-group">
       <label for="dbg-slot">{{ t("dbg-slot") }}</label>
       {% if slots %}

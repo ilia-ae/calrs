@@ -2552,3 +2552,27 @@ booking-source-direct = link diretto
 booking-source-debug = prenotazione di prova
 booking-source-unlisted = sito non nell’elenco di incorporamento
 booking-source-hint = Da dove ha prenotato l’ospite, secondo il suo browser
+
+## ilia fork: the guest's client (src/booking_client/), shown to hosts only
+booking-client-label = Client:
+booking-client-hint = Dispositivo e connessione dell’ospite: ciò che ha visto il server e ciò che ha indicato il browser
+booking-client-geo-credit = Geolocalizzazione IP di DB-IP
+booking-client-desktop = computer
+booking-client-mobile = cellulare
+booking-client-tablet = tablet
+booking-client-bot = bot
+booking-client-screen = schermo { $size }
+booking-client-device-tz = fuso orario del dispositivo { $tz }
+booking-client-clock-ahead = orologio avanti di { $minutes } min
+booking-client-clock-behind = orologio indietro di { $minutes } min
+booking-client-touch = touchscreen
+booking-client-scheme-light = tema chiaro
+booking-client-scheme-dark = tema scuro
+booking-client-ip = Indirizzo IP:
+booking-client-location = Posizione in base all’IP:
+booking-client-network = Rete:
+booking-client-device = Dispositivo:
+booking-client-user-agent = User-Agent:
+booking-client-languages = Lingue:
+booking-client-timezone = Fuso orario del dispositivo:
+booking-client-clock = Orologio del dispositivo:

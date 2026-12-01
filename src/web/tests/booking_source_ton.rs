@@ -47,6 +47,16 @@ async fn a_priced_booking_keeps_its_source_through_the_payment() {
         Some("tg".to_string()),
     ));
     assert_eq!(source_of(&e, &bid).await, expected);
+    // The client (`booking_client`) is recorded in the same transaction:
+    // the address the trusted proxy named (a documentation address, so no
+    // location is looked up).
+    let ip: Option<String> =
+        sqlx::query_scalar("SELECT ip FROM ilia_booking_clients WHERE booking_id = ?")
+            .bind(&bid)
+            .fetch_one(&e.pool)
+            .await
+            .unwrap();
+    assert_eq!(ip.as_deref(), Some("198.51.100.7"));
     // The payment page never shows it.
     let (_, _, page) = e.get_page(&format!("/booking/pay/{token}")).await;
     assert!(!page.contains("ilia.ae/contacts"));
@@ -82,7 +92,8 @@ async fn the_debug_page_records_its_own_channel() {
     .unwrap();
     let admin = e.session().await;
     let body = format!(
-        "_csrf={CSRF}&et=test-meeting&slot={}&name=Test+User&email=test%40example.com&notes=debug",
+        "_csrf={CSRF}&et=test-meeting&slot={}&name=Test+User&email=test%40example.com&notes=debug\
+         &cl_langs=ru-RU%2Cen&cl_tz=Asia%2FDubai&cl_screen=1512x982%402",
         urlencoding::encode(&format!("{}T10:00", far_future_monday()))
     );
     let resp = e
@@ -103,5 +114,22 @@ async fn the_debug_page_records_its_own_channel() {
     assert_eq!(
         source_of(&e, &bid).await,
         Some(("debug".to_string(), None, None))
+    );
+    // The admin's own client fields reach the booking path as a guest's
+    // would (`booking_client`).
+    let client: (Option<String>, Option<String>, Option<String>) = sqlx::query_as(
+        "SELECT languages, browser_timezone, screen FROM ilia_booking_clients WHERE booking_id = ?",
+    )
+    .bind(&bid)
+    .fetch_one(&e.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        client,
+        (
+            Some("ru-RU,en".to_string()),
+            Some("Asia/Dubai".to_string()),
+            Some("1512x982@2".to_string())
+        )
     );
 }

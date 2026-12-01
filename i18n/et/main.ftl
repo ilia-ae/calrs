@@ -2552,3 +2552,27 @@ booking-source-direct = otselink
 booking-source-debug = testbroneering
 booking-source-unlisted = sait pole manustamise loendis
 booking-source-hint = Kust külaline broneeris, tema brauseri andmetel
+
+## ilia fork: the guest's client (src/booking_client/), shown to hosts only
+booking-client-label = Klient:
+booking-client-hint = Külalise seade ja ühendus: mida server nägi ja mida brauser teatas
+booking-client-geo-credit = IP-geolokatsioon: DB-IP
+booking-client-desktop = arvuti
+booking-client-mobile = telefon
+booking-client-tablet = tahvelarvuti
+booking-client-bot = robot
+booking-client-screen = ekraan { $size }
+booking-client-device-tz = seadme ajavöönd { $tz }
+booking-client-clock-ahead = kell { $minutes } min ees
+booking-client-clock-behind = kell { $minutes } min taga
+booking-client-touch = puuteekraan
+booking-client-scheme-light = hele teema
+booking-client-scheme-dark = tume teema
+booking-client-ip = IP-aadress:
+booking-client-location = Asukoht IP järgi:
+booking-client-network = Võrk:
+booking-client-device = Seade:
+booking-client-user-agent = User-Agent:
+booking-client-languages = Keeled:
+booking-client-timezone = Seadme ajavöönd:
+booking-client-clock = Seadme kell:
