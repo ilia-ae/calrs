@@ -164,6 +164,10 @@ pub struct BookingDetails {
     /// and reads their copies in their own language. Every other attendee
     /// reads the booking's language. See `attendee_lang`.
     pub attendee_languages: Vec<(String, String)>,
+    /// ilia fork: where the guest booked from (`crate::booking_source`),
+    /// set by the booking POST handlers. A "Source" row in the host's
+    /// new-booking and approval-request emails only; guest copies drop it.
+    pub source: Option<crate::booking_source::Source>,
 }
 
 #[derive(Clone, Default)]

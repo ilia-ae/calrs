@@ -98,6 +98,18 @@ impl EmbedOrigins {
         }
     }
 
+    /// ilia fork (`booking_source`): whether `origin` (`scheme://host[:port]`,
+    /// lower case) is one this policy names: `None` when no list is set (any
+    /// site may frame the widget), `Some(false)` for every origin when
+    /// embedding is off.
+    pub(crate) fn listed(&self, origin: &str) -> Option<bool> {
+        match self {
+            Self::Any => None,
+            Self::Off => Some(false),
+            Self::Only(origins) => Some(origins.iter().any(|o| o == origin)),
+        }
+    }
+
     /// The policy as the startup log shows it.
     pub(crate) fn describe(&self) -> String {
         match self {

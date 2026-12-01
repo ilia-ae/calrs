@@ -2545,3 +2545,12 @@ etf-threecx-hint = A 3CX meeting is made for each confirmed booking and follows 
 ## ilia fork: profile translations (src/web/user_texts.rs)
 settings-translations-help = Guests reading your pages in one of these languages see this name, title and bio instead of the ones above, in their emails and messages too. A field left empty shows the one above; every other language shows the ones above.
 settings-error-translation-name-length = A translated name must be at most 255 characters.
+
+## ilia fork: where a booking came from (src/booking_source.rs), shown to hosts only
+booking-source-label = Source:
+booking-source-widget = widget
+booking-source-link = link
+booking-source-direct = direct link
+booking-source-debug = debug booking
+booking-source-unlisted = site not in the embed list
+booking-source-hint = Where the guest booked from, as their browser reported it

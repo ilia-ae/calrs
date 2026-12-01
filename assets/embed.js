@@ -35,6 +35,11 @@
  * "dark" fixes it; "auto" follows the visitor's system, as upstream does. The
  * iframe takes the same color-scheme (inline, `important`), since a scheme
  * different from the page inside makes the browser paint the frame opaque.
+ *
+ * ilia fork: the host sees where a booking came from. The widget sends `src`,
+ * this page's origin and path (no query, fragment or user info), and the
+ * utm_source, utm_medium and utm_campaign of this page's URL (unless the
+ * booking link sets them itself). `config.src: false` sends none of it.
  */
 (function () {
   if (window.Calrs) return;
@@ -93,7 +98,27 @@
     }
     var lang = langFor(config);
     if (lang) url += '&lang=' + encodeURIComponent(lang);
+    url += sourceParams(config, parsed);
     return url;
+  }
+
+  // ilia fork: where the widget sits (see the header comment): `src`, this
+  // page's origin and path (never its query, fragment or user info), and the
+  // utm_source/utm_medium/utm_campaign of this page's URL that the booking
+  // link does not set itself. `config.src === false` sends none of it.
+  function sourceParams(config, link) {
+    if (config && config.src === false) return '';
+    var out = '';
+    if (/^https?:$/.test(location.protocol)) {
+      out += '&src=' + encodeURIComponent(location.origin + location.pathname);
+    }
+    var here;
+    try { here = new URLSearchParams(location.search); } catch (e) { return out; }
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach(function (k) {
+      var v = here.get(k);
+      if (v && !link.searchParams.has(k)) out += '&' + k + '=' + encodeURIComponent(v.slice(0, 100));
+    });
+    return out;
   }
 
   function readConfig(el) {

@@ -7,6 +7,8 @@
 #![allow(clippy::too_many_arguments)]
 
 mod auth;
+// ilia fork: where a booking came from (the widget, a link, a direct visit).
+mod booking_source;
 mod booking_time;
 mod booking_window;
 // ilia fork: the instance's own name in place of "calrs" (CALRS_BRAND_NAME).

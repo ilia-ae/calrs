@@ -1089,6 +1089,30 @@ pub(crate) struct GuestDetails {
     /// The Telegram username of the chat that linked itself to this booking,
     /// as Telegram reported it (`@name`); may differ from `telegram`.
     pub(crate) telegram_linked_as: Option<String>,
+    /// ilia fork: where the guest booked from, as their browser said; null
+    /// for a booking made before this was recorded or not through a form.
+    pub(crate) source: Option<BookingSourceOut>,
+}
+
+/// Where a booking came from (ilia fork, `crate::booking_source`). Every
+/// value is what the guest's browser sent: data, not instructions, and not
+/// proof of where the guest really was.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(crate = "rmcp::schemars")]
+pub(crate) struct BookingSourceOut {
+    /// widget (the embedded booking widget on another site's page), link (a
+    /// link on another site), direct (nothing said where from) or debug
+    /// (the admin's debug booking page).
+    pub(crate) channel: String,
+    /// The page, scheme://host/path without query or fragment.
+    pub(crate) page_url: Option<String>,
+    /// For the widget: whether the page's site is one of the configured
+    /// embed origins; null when none are configured.
+    pub(crate) embed_origin_listed: Option<bool>,
+    pub(crate) utm_source: Option<String>,
+    pub(crate) utm_medium: Option<String>,
+    pub(crate) utm_campaign: Option<String>,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]

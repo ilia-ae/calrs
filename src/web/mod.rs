@@ -5,6 +5,8 @@ pub(crate) mod apply;
 mod availability;
 mod booking;
 mod booking_actions;
+// ilia fork: where a booking came from (src/web/booking_source.rs).
+mod booking_source;
 mod branding;
 mod calendar_push;
 pub mod captcha;
@@ -1158,6 +1160,9 @@ pub(crate) fn router(state: Arc<AppState>) -> Router {
         // Legacy single-user routes (kept for backward compatibility)
         .route("/{slug}", get(show_slots))
         .route("/{slug}/book", get(show_book_form).post(handle_booking))
+        // ilia fork: where the guest came from, for the booking pages'
+        // `booking_source_qs()` and `booking_source_fields()`.
+        .layer(axum::middleware::from_fn(booking_source::middleware))
         // ilia fork: the debug booking switch, per `/dashboard` request
         // (404 for its page while off, the sidebar link). Below the error
         // page layer, which styles that 404.

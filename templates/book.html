@@ -16,7 +16,9 @@
 
 <div class="logo">{% if company_link %}<a href="{{ company_link }}" target="_blank" rel="noopener noreferrer">{% endif %}<img src="/logo" alt="" onerror="this.closest('.logo').style.display='none'">{% if company_link %}</a>{% endif %}</div>
 
-<a href="{{ base }}{{ embed_qs_q | default('') }}{% if invite_token is defined and invite_token %}{{ "&" if embed_qs_q else "?" }}invite={{ invite_token }}{% endif %}" class="back-link">&larr; {{ t("book-back-to-times") }}</a>
+{#- ilia fork (src/web/booking_source.rs): the booking source goes back to the times too. -#}
+{% set source_qs = booking_source_qs() if booking_source_qs is defined else '' %}
+<a href="{{ base }}{{ embed_qs_q | default('') }}{% if invite_token is defined and invite_token %}{{ "&" if embed_qs_q else "?" }}invite={{ invite_token }}{% endif %}{% if source_qs %}{{ "&" if (embed_qs_q or (invite_token is defined and invite_token)) else "?" }}{{ source_qs[1:] }}{% endif %}" class="back-link">&larr; {{ t("book-back-to-times") }}</a>
 
 <div class="card">
   <h1>{{ event_type.title }}</h1>
@@ -49,6 +51,8 @@
     {% if guest_tz is defined and guest_tz %}<input type="hidden" name="tz" value="{{ guest_tz }}">{% endif %}
     {% if invite_token is defined and invite_token %}<input type="hidden" name="invite_token" value="{{ invite_token }}">{% endif %}
     {% if ton_price is defined and ton_price and ton_price.ladder %}<input type="hidden" name="quoted_nano" value="{{ ton_price.quote }}">{% endif %}
+    {#- ilia fork: where the guest came from (src/web/booking_source.rs), shown to hosts only. -#}
+    {% if booking_source_fields is defined %}{% for f in booking_source_fields() %}<input type="hidden" name="{{ f[0] }}" value="{{ f[1] }}">{% endfor %}{% endif %}
 
     <div class="form-group">
       <label for="name">{{ t("book-name-label") }}</label>

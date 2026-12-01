@@ -115,6 +115,7 @@ struct InvoiceMailRow {
     owner_email: Option<String>,
     owner_language: Option<String>,
     owner_timezone: Option<String>,
+    booking_id: Option<String>,
 }
 
 /// "12.3412" from micro-USD (4 decimals, as the payment page shows it).
@@ -140,7 +141,8 @@ pub(crate) async fn invoice_mail(pool: &SqlitePool, invoice_id: &str) -> Option<
                 i.currency, i.price_usd_cents, i.rate_usd_micro, i.network,
                 b.guest_name, b.guest_email, b.start_at, b.time_version,
                 u.name AS owner_name, COALESCE(u.booking_email, u.email) AS owner_email,
-                u.language AS owner_language, u.timezone AS owner_timezone
+                u.language AS owner_language, u.timezone AS owner_timezone,
+                b.id AS booking_id
          FROM ton_invoices i
          LEFT JOIN bookings b ON b.id = i.booking_id
          LEFT JOIN event_types et ON et.id = i.event_type_id
@@ -216,6 +218,12 @@ pub(crate) async fn invoice_mail(pool: &SqlitePool, invoice_id: &str) -> Option<
         sender: None,
         sender_is_wallet: None,
         dashboard_url: dashboard_url(),
+        // ilia fork (`booking_source`): where the guest booked from, for the
+        // "payment received" email.
+        source: match r.booking_id.as_deref() {
+            Some(id) => crate::booking_source::load(pool, id).await,
+            None => None,
+        },
     })
 }
 

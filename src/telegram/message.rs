@@ -98,6 +98,11 @@ pub(crate) struct HostView {
     pub(crate) bookings_url: Option<String>,
     /// The booking's TON payment, when its type is priced.
     pub(crate) payment: Option<HostPayment>,
+    /// ilia fork (`crate::booking_source`): where the guest booked from, as
+    /// the line hosts read (`Source::summary`), cleaned and defanged when
+    /// composed: the guest's browser said it. Only for a new booking, a
+    /// request to approve and a priced booking's payment.
+    pub(crate) source: Option<String>,
 }
 
 /// A booking's TON payment as a host sees it: amounts only. There is no
@@ -192,6 +197,21 @@ fn finish(lang: &str, mut text: String, links: Vec<(String, Option<&String>)>) -
     Outgoing {
         text: text::shorten(text.trim(), MESSAGE_MAX),
         buttons,
+    }
+}
+
+/// ilia fork: the text with a "Source: …" line (`crate::booking_source`).
+/// The page and the UTM tags came from the guest's browser, so the line is
+/// cleaned and defanged like the guest's name: no tappable link.
+fn with_source(lang: &str, text: String, v: &HostView) -> String {
+    match v
+        .source
+        .as_deref()
+        .map(|s| text::defang(&text::clean(s, text::LOCATION_MAX)))
+        .filter(|s| !s.is_empty())
+    {
+        Some(source) => format!("{text}\n{} {source}", ta(lang, "booking-source-label", &[])),
+        None => text,
     }
 }
 
@@ -497,8 +517,12 @@ pub(crate) fn host(event: &TelegramEvent, v: &HostView, lang: &str) -> Option<Ou
         ("email", v.email.as_str()),
     ];
     let text = match event {
-        BookingCreated { pending: false } => ta(lang, "tg-host-new-booking", &args),
-        BookingCreated { pending: true } => ta(lang, "tg-host-approval-request", &args),
+        BookingCreated { pending: false } => {
+            with_source(lang, ta(lang, "tg-host-new-booking", &args), v)
+        }
+        BookingCreated { pending: true } => {
+            with_source(lang, ta(lang, "tg-host-approval-request", &args), v)
+        }
         Cancelled {
             by_host: false,
             reason,
@@ -541,6 +565,7 @@ pub(crate) fn host(event: &TelegramEvent, v: &HostView, lang: &str) -> Option<Ou
                 }
                 None => ta(lang, "tg-host-payment-received-ton", &base),
             };
+            text = with_source(lang, text, v);
             // A priced booking's hosts were not told when the guest linked
             // a chat (it awaited its payment): who holds the booking's
             // chat, and whether that is who the guest said, comes here.

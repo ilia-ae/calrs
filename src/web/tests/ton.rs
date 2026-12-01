@@ -39,6 +39,9 @@ mod debug_booking;
 
 #[path = "ui_snapshot.rs"]
 mod ui_snapshot;
+// Where a booking came from: a priced booking and the debug booking page.
+#[path = "booking_source_ton.rs"]
+mod booking_source;
 
 const OUR: &str = "0:83DFD552E63729B472FCBCC8C45EBCC6691702558B68EC7527E1BA403A0F31A8";
 const OTHER: &str = "0:077F69B02858C4A6BC33E5F052E64E5BAD13AB95DB61442CFE0958B97959BDE4";

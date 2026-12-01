@@ -80,6 +80,9 @@ pub struct TonOwnerMail {
     pub sender_is_wallet: Option<bool>,
     /// The bookings dashboard, when the base URL is known.
     pub dashboard_url: Option<String>,
+    /// Where the guest booked from (`crate::booking_source`); shown in the
+    /// "payment received" email, the hosts' first word of a priced booking.
+    pub source: Option<crate::booking_source::Source>,
 }
 
 const ACCENT_GUEST: &str = "#2563eb";
@@ -325,6 +328,8 @@ pub async fn send_host_ton_payment_received(
 pub(super) fn compose_host_ton_payment_received(mail: &TonOwnerMail) -> ComposedEmail {
     let lang = lang_or_en(Some(&mail.lang));
     let mut rows = booking_rows(lang, mail);
+    let source = mail.source.as_ref().map(|s| s.summary(lang));
+    push_row(&mut rows, lang, "booking-source-label", source.as_ref());
     rows.push(row(
         t(lang, "ton-email-row-amount"),
         amount_value(lang, mail),
@@ -691,6 +696,7 @@ mod tests {
             sender: Some("UQAHf2mwKFjEprwz5fBS5k5brROrldthRCz-CVi5eVm95EuN".into()),
             sender_is_wallet: Some(true),
             dashboard_url: Some("https://cal.example.com/dashboard/bookings".into()),
+            source: None,
         }
     }
 
@@ -834,6 +840,28 @@ mod tests {
                 compose_guest_ton_pay_link(&g, "https://x/p", None, None).subject
             );
         }
+    }
+
+    /// ilia fork (`booking_source`): the hosts' first word of a priced
+    /// booking says where the guest booked from.
+    #[test]
+    fn payment_received_names_the_source() {
+        let mut mail = owner("en");
+        assert!(!compose_host_ton_payment_received(&mail)
+            .plain
+            .contains("Source:"));
+        mail.source = Some(crate::booking_source::Source {
+            channel: crate::booking_source::Channel::Widget,
+            page_url: Some("https://ilia.ae/contacts/".into()),
+            ..Default::default()
+        });
+        let m = compose_host_ton_payment_received(&mail);
+        assert!(
+            m.plain.contains("Source: ilia.ae/contacts/ · widget"),
+            "{}",
+            m.plain
+        );
+        assert!(m.html.contains("ilia.ae/contacts/ · widget"));
     }
 
     #[test]
