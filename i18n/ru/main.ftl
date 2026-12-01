@@ -2608,3 +2608,12 @@ etf-threecx-hint = На каждую подтверждённую запись �
 ## ilia fork: profile translations (src/web/user_texts.rs)
 settings-translations-help = Гости, которые открывают ваши страницы на одном из этих языков, видят это имя, должность и текст «О себе» вместо указанных выше, в том числе в письмах и сообщениях. Если поле оставить пустым, показывается значение выше; на остальных языках показываются значения выше.
 settings-error-translation-name-length = Имя в переводе должно быть не длиннее 255 символов.
+
+## ilia fork: where a booking came from (src/booking_source.rs), shown to hosts only
+booking-source-label = Источник:
+booking-source-widget = виджет
+booking-source-link = ссылка
+booking-source-direct = прямая ссылка
+booking-source-debug = тестовая запись
+booking-source-unlisted = сайт не в списке встраивания
+booking-source-hint = Откуда гость записался, по данным его браузера

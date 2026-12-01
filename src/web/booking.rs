@@ -681,11 +681,15 @@ pub(super) async fn handle_group_booking(
     .execute(&mut *tx)
     .await;
 
+    // ilia fork: where the guest came from (`booking_source`), in the
+    // booking's transaction.
+    let source = form.source(&state.embed_origins, embed.is_embedded());
     match insert_result {
         Ok(_) => {
             if needs_approval {
                 stamp_pending_deadline(&mut tx, &id).await;
             }
+            crate::booking_source::save(&mut tx, &id, &source).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -775,6 +779,8 @@ pub(super) async fn handle_group_booking(
         },
         host_timezone: host_tz.name().to_string(),
         resource_name: booking_resource_label(&state.pool, &uid).await,
+        // ilia fork: host emails show it (`booking_source`).
+        source: Some(source.clone()),
         sequence: 0,
         attendee_languages: Vec::new(),
     };
@@ -1342,11 +1348,15 @@ async fn handle_dynamic_group_booking(
     .execute(&mut *tx)
     .await;
 
+    // ilia fork: where the guest came from (`booking_source`), in the
+    // booking's transaction; a dynamic group link is never embedded.
+    let source = form.source(&state.embed_origins, false);
     match insert_result {
         Ok(_) => {
             if needs_approval {
                 stamp_pending_deadline(&mut tx, &id).await;
             }
+            crate::booking_source::save(&mut tx, &id, &source).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -1434,6 +1444,8 @@ async fn handle_dynamic_group_booking(
         host_language: crate::email::user_language(&state.pool, &owner_user_id).await,
         host_timezone: host_tz.name().to_string(),
         resource_name: booking_resource_label(&state.pool, &uid).await,
+        // ilia fork: host emails show it (`booking_source`).
+        source: Some(source.clone()),
         sequence: 0,
         attendee_languages: Vec::new(),
     };
@@ -1967,11 +1979,15 @@ pub(super) async fn handle_booking_for_user(
     .execute(&mut *tx)
     .await;
 
+    // ilia fork: where the guest came from (`booking_source`), in the
+    // booking's transaction.
+    let source = form.source(&state.embed_origins, embed.is_embedded());
     match insert_result {
         Ok(_) => {
             if needs_approval {
                 stamp_pending_deadline(&mut tx, &id).await;
             }
+            crate::booking_source::save(&mut tx, &id, &source).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -2089,6 +2105,8 @@ pub(super) async fn handle_booking_for_user(
             host_language: crate::email::supported_language(user_lang.clone()),
             host_timezone: host_tz.name().to_string(),
             resource_name: booking_resource_label(&state.pool, &uid).await,
+            // ilia fork: host emails show it (`booking_source`).
+            source: Some(source.clone()),
             sequence: 0,
             attendee_languages: Vec::new(),
         };
@@ -2352,6 +2370,17 @@ pub(super) struct BookForm {
     /// free, else nanotons. Only compared against, never charged.
     #[serde(default)]
     quoted_nano: Option<String>,
+    /// ilia fork: where the guest came from, carried by the form's hidden
+    /// fields (`booking_source`): the page and the UTM tags. Guest input,
+    /// sanitized again by `booking_source::posted`; never refuses a booking.
+    #[serde(default)]
+    src: Option<String>,
+    #[serde(default)]
+    utm_source: Option<String>,
+    #[serde(default)]
+    utm_medium: Option<String>,
+    #[serde(default)]
+    utm_campaign: Option<String>,
 }
 
 impl BookForm {
@@ -2371,12 +2400,34 @@ impl BookForm {
             ("additional_guests", &self.additional_guests),
             ("phone", &self.phone),
             ("telegram", &self.telegram),
+            ("src", &self.src),
+            ("utm_source", &self.utm_source),
+            ("utm_medium", &self.utm_medium),
+            ("utm_campaign", &self.utm_campaign),
         ] {
             if let Some(v) = value {
                 out.push((name, v.clone()));
             }
         }
         out
+    }
+
+    /// ilia fork: where the guest came from (`booking_source::posted`).
+    fn source(
+        &self,
+        embed_origins: &super::embed_origins::EmbedOrigins,
+        embedded: bool,
+    ) -> crate::booking_source::Source {
+        super::booking_source::posted(
+            embed_origins,
+            embedded,
+            self.src.as_deref(),
+            [
+                self.utm_source.as_deref(),
+                self.utm_medium.as_deref(),
+                self.utm_campaign.as_deref(),
+            ],
+        )
     }
 
     /// ilia fork: the quote the form carried.
@@ -2885,11 +2936,15 @@ pub(super) async fn handle_booking(
     .execute(&mut *tx)
     .await;
 
+    // ilia fork: where the guest came from (`booking_source`), in the
+    // booking's transaction.
+    let source = form.source(&state.embed_origins, embed.is_embedded());
     match insert_result {
         Ok(_) => {
             if needs_approval {
                 stamp_pending_deadline(&mut tx, &id).await;
             }
+            crate::booking_source::save(&mut tx, &id, &source).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -2996,6 +3051,8 @@ pub(super) async fn handle_booking(
             host_language: crate::email::supported_language(owner_language.clone()),
             host_timezone: host_tz.name().to_string(),
             resource_name: booking_resource_label(&state.pool, &uid).await,
+            // ilia fork: host emails show it (`booking_source`).
+            source: Some(source.clone()),
             sequence: 0,
             attendee_languages: Vec::new(),
         };

@@ -2543,3 +2543,12 @@ etf-threecx-hint = Se crea una reunión 3CX para cada reserva confirmada, que si
 ## ilia fork: profile translations (src/web/user_texts.rs)
 settings-translations-help = Los invitados que ven tus páginas en uno de estos idiomas ven este nombre, cargo y biografía en lugar de los de arriba, también en sus correos y mensajes. Un campo vacío muestra el de arriba; los demás idiomas muestran los de arriba.
 settings-error-translation-name-length = Un nombre traducido debe tener como máximo 255 caracteres.
+
+## ilia fork: where a booking came from (src/booking_source.rs), shown to hosts only
+booking-source-label = Origen:
+booking-source-widget = widget
+booking-source-link = enlace
+booking-source-direct = enlace directo
+booking-source-debug = reserva de prueba
+booking-source-unlisted = sitio fuera de la lista de inserción
+booking-source-hint = Desde dónde reservó el invitado, según su navegador

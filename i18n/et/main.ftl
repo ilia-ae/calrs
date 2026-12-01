@@ -2543,3 +2543,12 @@ etf-threecx-hint = Iga kinnitatud broneeringu jaoks luuakse 3CX kohtumine, mis j
 ## ilia fork: profile translations (src/web/user_texts.rs)
 settings-translations-help = Külalised, kes loevad sinu lehti ühes neist keeltest, näevad ülaltoodu asemel seda nime, ametinimetust ja tutvustust, ka oma e-kirjades ja sõnumites. Tühjaks jäetud väli näitab ülaltoodut; teistes keeltes näidatakse ülaltoodut.
 settings-error-translation-name-length = Tõlgitud nimi võib olla kuni 255 tähemärki.
+
+## ilia fork: where a booking came from (src/booking_source.rs), shown to hosts only
+booking-source-label = Allikas:
+booking-source-widget = vidin
+booking-source-link = link
+booking-source-direct = otselink
+booking-source-debug = testbroneering
+booking-source-unlisted = sait pole manustamise loendis
+booking-source-hint = Kust külaline broneeris, tema brauseri andmetel

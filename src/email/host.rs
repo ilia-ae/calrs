@@ -60,6 +60,7 @@ pub(super) fn compose_host_notification(details: &BookingDetails) -> ComposedEma
         "confirmed-detail-notes",
         details.notes.as_ref(),
     );
+    push_source_row(&mut rows, lang, details);
     EmailParts {
         lang,
         subject: ta(
@@ -605,6 +606,7 @@ pub(super) fn compose_host_approval_email(
         "confirmed-detail-notes",
         details.notes.as_ref(),
     );
+    push_source_row(&mut rows, lang, details);
     if let Some(deadline) = expires {
         rows.push(row(t(lang, "email-detail-expires"), deadline));
     }
@@ -992,4 +994,11 @@ pub(super) fn compose_claim_confirmation(
         actions: vec![],
     }
     .compose()
+}
+
+/// ilia fork: the "Source" row (`crate::booking_source`): where the guest
+/// booked from, as their browser said. Host emails only.
+fn push_source_row(rows: &mut Vec<EmailRow>, lang: &str, details: &BookingDetails) {
+    let line = details.source.as_ref().map(|s| s.summary(lang));
+    push_row(rows, lang, "booking-source-label", line.as_ref());
 }

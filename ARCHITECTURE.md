@@ -57,6 +57,7 @@ Every user-facing string goes through Fluent (`i18n/`).
 | `src/net_guard.rs` | Outbound HTTP to configured URLs: guarded resolver that checks and pins addresses (#363), literal and redirect checks, proxy handling (tests in `src/net_guard/tests.rs`) |
 | `src/trusted_proxies.rs` | Which TCP peers may set `X-Forwarded-For` (`CALRS_TRUSTED_PROXIES`), the client address and rate-limit key |
 | `src/i18n.rs` | Fluent loader, language detection, the `t()` template global, i18n guard tests |
+| `src/booking_source.rs` | ilia fork: where a booking came from: `Channel` (widget, link, direct, debug), `Source`, the sanitizers `page_url`/`utm`, `Source::summary` (the host's line), storage `save`/`load`/`load_many` of `ilia_booking_sources`; see CLAUDE.md "Booking source (ilia fork)" |
 | `src/booking_time.rs` | How booking times are stored (legacy wall clock vs UTC instant) |
 | `src/rrule.rs` | RRULE expansion for recurring events |
 | `src/busy_only.rs` | ilia fork: busy-only calendar storage. `CALRS_BUSY_ONLY` (on by default), `keep()` for the content fields, `reduce()`/`StoredIcal` (the `raw_ical` of a recurring row keeps only its EXDATEs and RECURRENCE-IDs), `scrub_stored()` at startup (from `db::migrate`), see CLAUDE.md "Busy-only calendar storage" |
@@ -110,6 +111,7 @@ Every user-facing string goes through Fluent (`i18n/`).
 | `lang_switch.rs` | ilia fork: the language menu of public pages: `?lang=` sets the `calrs_lang` cookie and redirects to the same page, and the `lang_switcher()` template function (`templates/partials/lang_switcher.html`) |
 | `event_texts.rs` | ilia fork: an event type's title and description per language (`event_type_texts`, migration `ilia_015`): the fallback (`translation`, `localize`, `title_in`, `localize_rows`: the language, its base, else the base text), the guest copies of email details (`for_guest`, `in_booking_language`, the `GuestCopy` trait), the guest token pages (`token_title`), the form's "Translations" section (`TextsForm` flattened into `EventTypeForm`, `parse_form`, `save_form`, `form_ctx`/`posted_ctx`, `templates/partials/ilia_event_texts_form.html`) and storage (`stored`, `replace`, also used by `config apply`); see CLAUDE.md "Event type translations (ilia fork)"; tests in `tests/event_texts.rs` |
 | `user_texts.rs` | ilia fork: a user's public name, title and bio per language (`user_texts`, migration `ilia_017`): the per-field fallback (`translation`, `localize`, `name_title_in`, `name_in`, `localize_names`: the language, its base, else the base value, each field on its own), who the guest sees as a booking's host (`booking_host_name`, `token_host_name`, `host_for_guest`, called by `event_texts::for_guest`; one host only, a stored roster stays), the reschedule picker's profile (`reschedule_host`), Profile & Settings' "Translations" section (`TextsForm` flattened into `SettingsForm`, `parse_form`, `save_form`, `form_ctx`/`posted_ctx`, `templates/partials/ilia_profile_texts_form.html`) and storage (`stored`, `replace`, also used by `config apply`); see CLAUDE.md "Profile translations (ilia fork)"; tests in `tests/user_texts.rs` |
+| `booking_source.rs` | ilia fork: the booking source on the web side: `middleware` captures `src`/`Referer`/UTM on GET booking pages into a task-local read by the template functions `booking_source_qs()` and `booking_source_fields()`, `posted` (the POST handlers' record, the channel, the embed-origin flag), `as_debug` (the debug page's channel), `dashboard_labels`; tests in `tests/booking_source.rs` and `tests/booking_source_ton.rs` |
 | `embed_origins.rs` | ilia fork: which sites may frame an embedded booking page (`CALRS_EMBED_ORIGINS`, `AppState::embed_origins`): the `frame-ancestors` that `csp_middleware` puts in place of `'self'` for `?embed=1`, see CLAUDE.md "Embed origins (ilia fork)" |
 | `messages.rs` | ilia fork: host <-> guest messages, one thread per booking: `send_host_message` (the one path for the dashboard, the agent and Telegram replies, with the limits), guest texts, the thread page `/dashboard/bookings/{id}/messages`, see CLAUDE.md "Messages with guests" |
 | `error_page.rs` | ilia fork: the layer right above `lang_switch` (the innermost) giving upstream's bare error answers a real status (404, 410, 403, 400) and a styled page (`templates/ilia/error_page.html`): a bare message of `BARE`, the booking error page's title (`booking_error`, a task-local), an empty 404 to a browser; tests in `tests/error_page.rs` |
@@ -299,6 +301,12 @@ Call sites use `crate::email::name` whatever file `name` lives in.
   display name, `.ics` CN), Telegram and the `.ics` downloads read the
   booking's language, while host copies keep the base name. Migration
   `ilia_017_user_texts.sql`.
+- **Booking source** (ilia fork, `src/booking_source.rs`,
+  `src/web/booking_source.rs`, see CLAUDE.md "Booking source (ilia fork)"):
+  captured on the GET booking pages, carried by `slots.html`/`book.html`,
+  saved by the four POST handlers in the booking's transaction, shown to
+  hosts only (dashboard, host emails, host Telegram, MCP `get_booking`).
+  Migration `ilia_018_booking_sources.sql`.
 - **Captcha** (`src/web/captcha.rs`, CSP in `src/web/mod.rs`, widget in
   `templates/book.html`).
 - **Migrations** (`migrations/`, `src/db.rs`). A new file must also be added

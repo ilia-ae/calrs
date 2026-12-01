@@ -414,6 +414,7 @@ pub(super) async fn approve_booking_by_token(
         resource_name: booking_resource_label(&state.pool, &uid).await,
         sequence: booking_ics_sequence(&state.pool, &uid).await,
         attendee_languages: booking_attendee_languages(&state.pool, &uid).await,
+        source: None,
     };
 
     // Push to CalDAV calendar

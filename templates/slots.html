@@ -1041,6 +1041,22 @@
   // navigation so slot clicks, month nav, and the book form stay in the
   // chrome-stripped embed flow.
   var embedSuffix = decHtml("{{ embed_qs_amp | default('') }}");
+  // ilia fork (src/web/booking_source.rs): where the guest came from (the
+  // widget's host page, another site's link, UTM tags) goes along with every
+  // navigation, and into this page's own URL, so a reload, the time zone
+  // change and the language switcher keep it too.
+  var sourceSuffix = decHtml("{{ booking_source_qs() if booking_source_qs is defined else '' }}");
+  if (sourceSuffix) {
+    embedSuffix += sourceSuffix;
+    try {
+      var srcParams = new URLSearchParams(location.search);
+      var srcBefore = srcParams.toString();
+      new URLSearchParams(sourceSuffix.slice(1)).forEach(function (v, k) { srcParams.set(k, v); });
+      if (srcParams.toString() !== srcBefore && !rescheduleBase) {
+        history.replaceState(history.state, '', location.pathname + '?' + srcParams.toString() + location.hash);
+      }
+    } catch (e) {}
+  }
 
   var format = localStorage.getItem('calrs_time_format') || '24';
   var i18n = calData.i18n || {};

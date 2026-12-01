@@ -18,6 +18,8 @@ mod auth_pages;
 mod availability;
 mod booking;
 mod booking_actions;
+// ilia fork: where a booking came from.
+mod booking_source;
 mod booking_time;
 mod boundaries;
 // ilia fork: the system mailbox (src/inbox).

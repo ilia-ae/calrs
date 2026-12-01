@@ -238,6 +238,10 @@ Every email leaves from the configured sender address, so SPF, DKIM and DMARC ke
 
 A host whose booking email is on a free-mail domain while the instance sends from its own domain may see some guest emails scored higher by spam filters (SpamAssassin's `FREEMAIL_FORGED_REPLYTO`). A booking email on the organization's domain avoids it.
 
+### Where the booking came from (ilia fork)
+
+Every booking made through a booking form records where the guest came from: the **widget** on another site's page (the page as `embed.js` reports it), a **link** on another site (the booking page's `Referer`), a **direct** visit (no referrer: a typed link, most chat and mail apps), or the admin's **debug** booking page; plus the `utm_source`, `utm_medium` and `utm_campaign` of the host page or of the booking link, so a link shared in a channel can be tagged (`https://book.example.com/u/alice/intro?utm_source=telegram`). The host sees one line, for example "Source: example.com/contacts/ · widget", on the bookings dashboard, in the new-booking and approval-request emails (and the TON "payment received" email), in their Telegram message and in the MCP agent's `get_booking`. The guest never sees it. A reschedule keeps it; bookings made before this, by the CLI or imported from a calendar show none. The values are what the guest's browser sent, so treat them as a hint, not a proof.
+
 ## Timezone handling
 
 - Guest's timezone is auto-detected via `Intl.DateTimeFormat` in the browser

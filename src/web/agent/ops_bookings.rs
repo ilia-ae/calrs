@@ -167,6 +167,25 @@ pub(crate) async fn get_booking(
     let tz = user_tz(me);
     let payment = super::ops_ton::payment_of(pool, &id, tz).await?;
     let messages = super::ops_messages::thread_of(pool, &id, tz).await?;
+    // ilia fork: where the guest booked from, guest-controlled.
+    let source = crate::booking_source::load(pool, &id)
+        .await
+        .map(|s| BookingSourceOut {
+            channel: s.channel.as_str().to_string(),
+            page_url: s
+                .page_url
+                .map(|u| untrusted_text(&u, crate::booking_source::PAGE_URL_MAX)),
+            embed_origin_listed: s.origin_listed,
+            utm_source: s
+                .utm_source
+                .map(|v| untrusted_text(&v, crate::booking_source::UTM_MAX)),
+            utm_medium: s
+                .utm_medium
+                .map(|v| untrusted_text(&v, crate::booking_source::UTM_MAX)),
+            utm_campaign: s
+                .utm_campaign
+                .map(|v| untrusted_text(&v, crate::booking_source::UTM_MAX)),
+        });
     Ok(BookingDetail {
         id,
         event_type: EventTypeRef {
@@ -199,6 +218,7 @@ pub(crate) async fn get_booking(
                 .collect(),
             telegram: at_name(tg_entered),
             telegram_linked_as: at_name(tg_actual.filter(|_| telegram_linked)),
+            source,
         },
         messages,
     })

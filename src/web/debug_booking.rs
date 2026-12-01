@@ -1413,13 +1413,14 @@ pub(super) async fn book(
             Form(guest_form),
         );
         // The timing reaches the invoice through a task-local around this
-        // call only: nothing a guest posts can set it.
-        async move {
+        // call only: nothing a guest posts can set it. So does the booking
+        // source's `debug` channel (`booking_source::as_debug`).
+        super::booking_source::as_debug(async move {
             match timing {
                 Some(t) => ton_pay::invoice::with_debug_timing(t, call).await,
                 None => call.await,
             }
-        }
+        })
     };
     let (resp, requoted) = match book_with_one_requote(fields, book).await {
         Ok(done) => done,
