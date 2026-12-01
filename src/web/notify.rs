@@ -250,8 +250,10 @@ pub(super) fn send_new_booking_emails(m: NewBookingEmails) {
         let guest = crate::email::BookingDetails {
             event_title: m.guest_event_title.clone(),
             host_name: m.guest_host_name.clone(),
-            // ilia fork: where the guest booked from is for the hosts.
+            // ilia fork: where the guest booked from, and their client,
+            // are for the hosts.
             source: None,
+            client: None,
             ..m.details.clone()
         };
         if m.needs_approval {
@@ -489,6 +491,7 @@ pub(super) async fn send_due_reminders(pool: SqlitePool, secret_key: [u8; 32]) {
             sequence: booking_ics_sequence(&pool, uid).await,
             attendee_languages: Vec::new(),
             source: None,
+            client: None,
         };
 
         let guest_cancel_url = cancel_token.as_ref().and_then(|t| {

@@ -5,6 +5,8 @@ pub(crate) mod apply;
 mod availability;
 mod booking;
 mod booking_actions;
+// ilia fork: the guest's client, for the host (src/web/booking_client.rs).
+pub(crate) mod booking_client;
 // ilia fork: where a booking came from (src/web/booking_source.rs).
 mod booking_source;
 mod branding;
@@ -840,6 +842,8 @@ pub(crate) fn router(state: Arc<AppState>) -> Router {
         // ilia fork: always registered; 404 while the switch is off
         // (`debug_booking::middleware`, below).
         .merge(debug_booking::router())
+        // ilia fork: the booking form's client script (`booking_client`).
+        .merge(booking_client::router())
         .route("/", get(root_redirect))
         .route("/dashboard", get(dashboard))
         .route("/dashboard/event-types", get(dashboard_event_types))

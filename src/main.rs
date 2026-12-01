@@ -7,6 +7,8 @@
 #![allow(clippy::too_many_arguments)]
 
 mod auth;
+// ilia fork: the guest's client, for the host (src/booking_client/).
+mod booking_client;
 // ilia fork: where a booking came from (the widget, a link, a direct visit).
 mod booking_source;
 mod booking_time;
@@ -237,6 +239,17 @@ async fn run(credentials: credentials::Report) -> Result<()> {
                 telegram::spawn(state.pool.clone(), state.secret_key, stop_rx.clone()).await;
             let inbox = inbox::spawn(state.pool.clone(), state.secret_key, stop_rx.clone()).await;
             let agent = web::agent::spawn(state.clone(), stop_rx.clone());
+            // ilia fork (`booking_client`): the guest's client IP is kept
+            // `CALRS_CLIENT_IP_DAYS`, then removed by this hourly purge.
+            tracing::info!(
+                ip_days = booking_client::retention_days(),
+                geoip = %booking_client::geoip::describe(),
+                "booking client data: IP retention and GeoIP databases"
+            );
+            tokio::spawn(booking_client::purge_loop(
+                state.pool.clone(),
+                stop_rx.clone(),
+            ));
             let ton = web::ton_pay::spawn(state.clone(), stop_rx);
             let router = web::router(state);
             let addr = std::net::SocketAddr::from((host, port));

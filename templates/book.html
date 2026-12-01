@@ -53,6 +53,8 @@
     {% if ton_price is defined and ton_price and ton_price.ladder %}<input type="hidden" name="quoted_nano" value="{{ ton_price.quote }}">{% endif %}
     {#- ilia fork: where the guest came from (src/web/booking_source.rs), shown to hosts only. -#}
     {% if booking_source_fields is defined %}{% for f in booking_source_fields() %}<input type="hidden" name="{{ f[0] }}" value="{{ f[1] }}">{% endfor %}{% endif %}
+    {#- ilia fork: the guest's client (src/web/booking_client.rs), filled silently, shown to hosts only. -#}
+    {% include "partials/ilia_booking_client.html" %}
 
     <div class="form-group">
       <label for="name">{{ t("book-name-label") }}</label>

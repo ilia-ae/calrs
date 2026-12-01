@@ -224,6 +224,11 @@ pub(crate) async fn invoice_mail(pool: &SqlitePool, invoice_id: &str) -> Option<
             Some(id) => crate::booking_source::load(pool, id).await,
             None => None,
         },
+        // ilia fork (`booking_client`): the guest's client, under it.
+        client: match r.booking_id.as_deref() {
+            Some(id) => crate::booking_client::load(pool, id).await,
+            None => None,
+        },
     })
 }
 

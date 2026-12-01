@@ -483,6 +483,7 @@ fn host_view(lang: &str) -> HostView {
         bookings_url: Some("https://book.example.test/dashboard/bookings".into()),
         payment: None,
         source: None,
+        client: None,
     }
 }
 

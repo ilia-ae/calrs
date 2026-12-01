@@ -661,6 +661,8 @@ pub(super) async fn dashboard_bookings(
             test_bookings => super::debug_booking::marked(&state.pool, &telegram_ids).await,
             // ilia fork: where each guest booked from (`booking_source`).
             booking_sources => super::booking_source::dashboard_labels(&state.pool, &telegram_ids, auth_user.lang).await,
+            // ilia fork: the guest's client (`booking_client`), under it.
+            booking_clients => super::booking_client::dashboard_labels(&state.pool, &telegram_ids, auth_user.lang).await,
             impersonating => impersonating,
             impersonating_name => impersonating_name,
         })
@@ -1766,6 +1768,7 @@ pub(super) async fn confirm_booking(
         sequence: booking_ics_sequence(&state.pool, &uid).await,
         attendee_languages: booking_attendee_languages(&state.pool, &uid).await,
         source: None,
+        client: None,
     };
 
     // Push to CalDAV calendar

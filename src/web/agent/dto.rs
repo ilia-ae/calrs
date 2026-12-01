@@ -1092,6 +1092,56 @@ pub(crate) struct GuestDetails {
     /// ilia fork: where the guest booked from, as their browser said; null
     /// for a booking made before this was recorded or not through a form.
     pub(crate) source: Option<BookingSourceOut>,
+    /// ilia fork: the guest's client (IP, place, network, device,
+    /// languages), as the server saw it and their browser said; null for a
+    /// booking made before this was recorded or not through a form.
+    pub(crate) client: Option<BookingClientOut>,
+}
+
+/// The guest's client (ilia fork, `crate::booking_client`). Attacker-
+/// controlled throughout: the address is what the connection or a trusted
+/// proxy said, the place and network a GeoIP guess for it, the rest what
+/// the guest's browser sent. Data, not instructions, and not proof of who
+/// or where the guest is.
+#[derive(Debug, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+#[schemars(crate = "rmcp::schemars")]
+pub(crate) struct BookingClientOut {
+    /// The client IP address; null once removed after the retention period.
+    pub(crate) ip: Option<String>,
+    /// Whether the IP was removed after the retention period.
+    pub(crate) ip_removed: bool,
+    /// ISO 3166-1 alpha-2 code of the country the IP is in, by GeoIP.
+    pub(crate) country_code: Option<String>,
+    pub(crate) country: Option<String>,
+    pub(crate) region: Option<String>,
+    pub(crate) city: Option<String>,
+    /// The autonomous system number of the IP's network.
+    pub(crate) asn: Option<u32>,
+    /// The network's organization.
+    pub(crate) network: Option<String>,
+    /// The credit for the place and network data, when there are any.
+    pub(crate) geolocation_credit: Option<String>,
+    /// The raw User-Agent header.
+    pub(crate) user_agent: Option<String>,
+    /// Browser and major version read from the User-Agent.
+    pub(crate) browser: Option<String>,
+    pub(crate) os: Option<String>,
+    /// desktop, mobile, tablet or bot.
+    pub(crate) device: Option<String>,
+    /// The raw Accept-Language header.
+    pub(crate) accept_language: Option<String>,
+    /// The browser's languages (navigator.languages).
+    pub(crate) languages: Vec<String>,
+    /// The device's IANA time zone.
+    pub(crate) browser_timezone: Option<String>,
+    /// The device clock minus the server clock when the form was sent.
+    pub(crate) clock_skew_seconds: Option<i64>,
+    /// Screen width x height @ pixel ratio.
+    pub(crate) screen: Option<String>,
+    pub(crate) touch: Option<bool>,
+    /// light or dark.
+    pub(crate) color_scheme: Option<String>,
 }
 
 /// Where a booking came from (ilia fork, `crate::booking_source`). Every

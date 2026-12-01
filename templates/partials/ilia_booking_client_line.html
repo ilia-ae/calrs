@@ -1,0 +1,6 @@
+{#- ilia fork (src/web/booking_client.rs): the guest's client, a second quiet line under the source line:
+    place, network, IP, device, languages, screen, a different device time zone, a clock off by two
+    minutes or more. Text, never a link: all of it came from the guest. The only link is DB-IP's credit
+    (CC BY 4.0), shown when the line has a location. `booking_clients` maps a booking id to
+    {line, credit} (`web::booking_client::dashboard_labels`). -#}
+{% if booking_clients is defined and booking_clients[b.id] %}{% set cl = booking_clients[b.id] %}<div class="booking-client" style="color: var(--text-muted); font-size: 0.75rem; overflow-wrap: anywhere;" title="{{ t('booking-client-hint') }}">{{ t("booking-client-label") }} {{ cl.line }}{% if cl.credit %} · <a class="booking-client-credit" href="https://db-ip.com" target="_blank" rel="noopener noreferrer" style="color: inherit;">{{ t("booking-client-geo-credit") }}</a>{% endif %}</div>{% endif %}

@@ -412,6 +412,9 @@ pub(super) async fn handle_group_booking(
     };
 
     // Start a transaction to ensure atomicity of availability check + insert.
+    // ilia fork: the guest's client (`booking_client`), its GeoIP lookup
+    // done before the transaction starts.
+    let client = form.client(&headers).await;
     let mut tx = match state.pool.begin().await {
         Ok(tx) => tx,
         Err(e) => {
@@ -690,6 +693,7 @@ pub(super) async fn handle_group_booking(
                 stamp_pending_deadline(&mut tx, &id).await;
             }
             crate::booking_source::save(&mut tx, &id, &source).await;
+            crate::booking_client::save(&mut tx, &id, &client).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -781,6 +785,7 @@ pub(super) async fn handle_group_booking(
         resource_name: booking_resource_label(&state.pool, &uid).await,
         // ilia fork: host emails show it (`booking_source`).
         source: Some(source.clone()),
+        client: Some(client.clone()),
         sequence: 0,
         attendee_languages: Vec::new(),
     };
@@ -1246,6 +1251,9 @@ async fn handle_dynamic_group_booking(
         None
     };
 
+    // ilia fork: the guest's client (`booking_client`), its GeoIP lookup
+    // done before the transaction starts.
+    let client = form.client(headers).await;
     let mut tx = match state.pool.begin().await {
         Ok(tx) => tx,
         Err(e) => return internal_error_response("database query", &e),
@@ -1357,6 +1365,7 @@ async fn handle_dynamic_group_booking(
                 stamp_pending_deadline(&mut tx, &id).await;
             }
             crate::booking_source::save(&mut tx, &id, &source).await;
+            crate::booking_client::save(&mut tx, &id, &client).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -1446,6 +1455,7 @@ async fn handle_dynamic_group_booking(
         resource_name: booking_resource_label(&state.pool, &uid).await,
         // ilia fork: host emails show it (`booking_source`).
         source: Some(source.clone()),
+        client: Some(client.clone()),
         sequence: 0,
         attendee_languages: Vec::new(),
     };
@@ -1829,6 +1839,9 @@ pub(super) async fn handle_booking_for_user(
     };
 
     // Start a transaction to ensure atomicity of availability check + insert.
+    // ilia fork: the guest's client (`booking_client`), its GeoIP lookup
+    // done before the transaction starts.
+    let client = form.client(&headers).await;
     let mut tx = match state.pool.begin().await {
         Ok(tx) => tx,
         Err(e) => {
@@ -1988,6 +2001,7 @@ pub(super) async fn handle_booking_for_user(
                 stamp_pending_deadline(&mut tx, &id).await;
             }
             crate::booking_source::save(&mut tx, &id, &source).await;
+            crate::booking_client::save(&mut tx, &id, &client).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -2107,6 +2121,7 @@ pub(super) async fn handle_booking_for_user(
             resource_name: booking_resource_label(&state.pool, &uid).await,
             // ilia fork: host emails show it (`booking_source`).
             source: Some(source.clone()),
+            client: Some(client.clone()),
             sequence: 0,
             attendee_languages: Vec::new(),
         };
@@ -2381,6 +2396,11 @@ pub(super) struct BookForm {
     utm_medium: Option<String>,
     #[serde(default)]
     utm_campaign: Option<String>,
+    /// ilia fork: the guest's client fields (`booking_client`), filled by
+    /// `assets/booking-client.js`. Guest input, checked again by
+    /// `booking_client::posted`; never refuses a booking.
+    #[serde(flatten)]
+    client: super::booking_client::ClientForm,
 }
 
 impl BookForm {
@@ -2409,7 +2429,16 @@ impl BookForm {
                 out.push((name, v.clone()));
             }
         }
+        // ilia fork (`booking_client`): the client fields, without the
+        // clock (the guest sends the page again later).
+        out.extend(self.client.pairs(false));
         out
+    }
+
+    /// ilia fork: the guest's client (`booking_client::posted`). Reads the
+    /// GeoIP files: call it before the booking's transaction starts.
+    async fn client(&self, headers: &axum::http::HeaderMap) -> crate::booking_client::Client {
+        super::booking_client::posted(headers, &self.client, self.tz.as_deref()).await
     }
 
     /// ilia fork: where the guest came from (`booking_source::posted`).
@@ -2786,6 +2815,9 @@ pub(super) async fn handle_booking(
 
     // Start a transaction to ensure atomicity of availability check + insert.
     // The unique index idx_bookings_no_overlap is the ultimate guard against double-booking.
+    // ilia fork: the guest's client (`booking_client`), its GeoIP lookup
+    // done before the transaction starts.
+    let client = form.client(&headers).await;
     let mut tx = match state.pool.begin().await {
         Ok(tx) => tx,
         Err(e) => {
@@ -2945,6 +2977,7 @@ pub(super) async fn handle_booking(
                 stamp_pending_deadline(&mut tx, &id).await;
             }
             crate::booking_source::save(&mut tx, &id, &source).await;
+            crate::booking_client::save(&mut tx, &id, &client).await;
         }
         Err(e) => {
             let _ = tx.rollback().await;
@@ -3053,6 +3086,7 @@ pub(super) async fn handle_booking(
             resource_name: booking_resource_label(&state.pool, &uid).await,
             // ilia fork: host emails show it (`booking_source`).
             source: Some(source.clone()),
+            client: Some(client.clone()),
             sequence: 0,
             attendee_languages: Vec::new(),
         };

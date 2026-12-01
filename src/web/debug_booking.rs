@@ -1194,6 +1194,10 @@ pub(super) struct DebugForm {
     guest_lang: Option<String>,
     #[serde(flatten)]
     timing: TimingForm,
+    /// The admin's client fields (`booking_client`), passed on to the
+    /// booking path as a guest's form would.
+    #[serde(flatten)]
+    client: super::booking_client::ClientForm,
 }
 
 impl DebugForm {
@@ -1393,6 +1397,9 @@ pub(super) async fn book(
         invite.as_ref().map(|(_, token)| token.clone()),
     );
     put("quoted_nano", quoted);
+    for (k, v) in form.client.pairs(true) {
+        put(k, Some(v));
+    }
 
     let since = (Utc::now() - Duration::seconds(1))
         .format("%Y-%m-%d %H:%M:%S")

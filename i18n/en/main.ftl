@@ -2554,3 +2554,27 @@ booking-source-direct = direct link
 booking-source-debug = debug booking
 booking-source-unlisted = site not in the embed list
 booking-source-hint = Where the guest booked from, as their browser reported it
+
+## ilia fork: the guest's client (src/booking_client/), shown to hosts only
+booking-client-label = Client:
+booking-client-hint = The guest's device and connection: what the server saw and what their browser reported
+booking-client-geo-credit = IP geolocation by DB-IP
+booking-client-desktop = desktop
+booking-client-mobile = mobile
+booking-client-tablet = tablet
+booking-client-bot = bot
+booking-client-screen = screen { $size }
+booking-client-device-tz = device time zone { $tz }
+booking-client-clock-ahead = clock { $minutes } min ahead
+booking-client-clock-behind = clock { $minutes } min behind
+booking-client-touch = touch screen
+booking-client-scheme-light = light theme
+booking-client-scheme-dark = dark theme
+booking-client-ip = IP address:
+booking-client-location = Location by IP:
+booking-client-network = Network:
+booking-client-device = Device:
+booking-client-user-agent = User-Agent:
+booking-client-languages = Languages:
+booking-client-timezone = Device time zone:
+booking-client-clock = Device clock:

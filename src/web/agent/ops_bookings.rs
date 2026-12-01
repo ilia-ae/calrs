@@ -186,6 +186,10 @@ pub(crate) async fn get_booking(
                 .utm_campaign
                 .map(|v| untrusted_text(&v, crate::booking_source::UTM_MAX)),
         });
+    // ilia fork: the guest's client (`booking_client`), guest-controlled.
+    let client = crate::booking_client::load(pool, &id)
+        .await
+        .map(|c| client_out(&c));
     Ok(BookingDetail {
         id,
         event_type: EventTypeRef {
@@ -219,9 +223,48 @@ pub(crate) async fn get_booking(
             telegram: at_name(tg_entered),
             telegram_linked_as: at_name(tg_actual.filter(|_| telegram_linked)),
             source,
+            client,
         },
         messages,
     })
+}
+
+/// ilia fork: a booking's client (`crate::booking_client`) as the agent
+/// reads it: every string through `untrusted_text`, the User-Agent also
+/// read into a short device line.
+fn client_out(c: &crate::booking_client::Client) -> BookingClientOut {
+    use crate::booking_client as bc;
+    let text = |v: &Option<String>, max: usize| {
+        v.as_ref()
+            .map(|v| untrusted_text(v, max))
+            .filter(|v| !v.is_empty())
+    };
+    let geo = &c.geo;
+    let device = bc::ua::parse(c.user_agent.as_deref().unwrap_or(""));
+    BookingClientOut {
+        ip: text(&c.ip, 45),
+        ip_removed: c.ip_purged_at.is_some(),
+        country_code: text(&geo.country_code, 2),
+        country: text(&geo.country, bc::geoip::NAME_MAX),
+        region: text(&geo.region, bc::geoip::NAME_MAX),
+        city: text(&geo.city, bc::geoip::NAME_MAX),
+        asn: geo.asn,
+        network: text(&geo.network, bc::geoip::NAME_MAX),
+        geolocation_credit: c
+            .located()
+            .then(|| "IP geolocation by DB-IP (https://db-ip.com)".to_string()),
+        user_agent: text(&c.user_agent, bc::USER_AGENT_MAX),
+        browser: device.as_ref().and_then(|d| text(&d.browser, 60)),
+        os: device.as_ref().and_then(|d| text(&d.os, 60)),
+        device: device.map(|d| d.device.as_str().to_string()),
+        accept_language: text(&c.accept_language, bc::ACCEPT_LANGUAGE_MAX),
+        languages: c.languages.iter().map(|l| untrusted_text(l, 44)).collect(),
+        browser_timezone: text(&c.browser_timezone, 64),
+        clock_skew_seconds: c.clock_skew_s,
+        screen: text(&c.screen, 24),
+        touch: c.touch,
+        color_scheme: text(&c.color_scheme, 5),
+    }
 }
 
 /// Booking `booking_id` as list_bookings shows it.

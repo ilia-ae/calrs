@@ -114,6 +114,11 @@ rustls-pki-types = { version = "1", features = ["std"] }
 # Cyrillic charsets built in): adds mail-parser and hashify only. Pinned:
 # 1.0.0 adds four crates and needs Rust 1.98.
 mail-parser = "=0.11.9"
+# ilia fork: where a guest's IP address is (src/booking_client/geoip.rs), from
+# local DB-IP Lite files the role downloads; mmap so a lookup opens the file
+# cheaply and a monthly replacement is read without a restart. Adds
+# maxminddb, memmap2 and ipnetwork.
+maxminddb = { version = "0.33.0", features = ["mmap"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
